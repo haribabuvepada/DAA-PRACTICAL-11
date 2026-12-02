@@ -1,0 +1,65 @@
+import math
+
+INF = math.inf
+
+
+def floyd_warshall(graph: list[list[float]]) -> tuple[list[list[float]], bool]:
+    """
+    Computes shortest path distances between all pairs of vertices.
+
+    Args:
+        graph: n x n adjacency matrix where graph[i][j] is the edge weight
+               from i to j, 0 when i == j, and INF when no direct edge exists.
+
+    Returns:
+        dist: n x n matrix of shortest path distances.
+        has_negative_cycle: True if a negative-weight cycle is reachable.
+    """
+    n = len(graph)
+    dist = [row[:] for row in graph]
+
+    # Pick each vertex k as an intermediate node
+    for k in range(n):
+        for i in range(n):
+            if dist[i][k] == INF:
+                continue
+            for j in range(n):
+                if dist[k][j] == INF:
+                    continue
+                new_dist = dist[i][k] + dist[k][j]
+                if new_dist < dist[i][j]:
+                    dist[i][j] = new_dist
+
+    # Any negative value on the main diagonal indicates a negative cycle
+    has_negative_cycle = any(dist[i][i] < 0 for i in range(n))
+    return dist, has_negative_cycle
+
+
+def print_matrix(dist: list[list[float]]) -> None:
+    n = len(dist)
+    for i in range(n):
+        row_str = []
+        for j in range(n):
+            if dist[i][j] == INF:
+                row_str.append("INF")
+            else:
+                row_str.append(f"{dist[i][j]:g}")
+        print("  ".join(f"{val:>4}" for val in row_str))
+
+
+if __name__ == "__main__":
+    # Example 4-vertex directed weighted graph
+    sample_graph = [
+        [0,   3,   INF, 7],
+        [8,   0,   2,   INF],
+        [5,   INF, 0,   1],
+        [2,   INF, INF, 0],
+    ]
+
+    shortest_paths, neg_cycle = floyd_warshall(sample_graph)
+
+    if neg_cycle:
+        print("Warning: Graph contains a negative-weight cycle.")
+    else:
+        print("All-Pairs Shortest Path Matrix:")
+        print_matrix(shortest_paths)
